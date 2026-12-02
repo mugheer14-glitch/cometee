@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucky Prize Committee Hub — Committee &amp; Draw System</title>
+<style>
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body {
+    margin: 0;
+    background: #eef2f6;
+    color: #1f2937;
+    padding: 16px;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: #ffffff;
+    padding: 20px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .header h1 { margin: 0; font-size: 22px; }
+  .header p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
+  .nav-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  button:hover { opacity: 0.92; }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-primary { background: #16a34a; color: #fff; }
+  .btn-secondary { background: #334155; color: #fff; }
+  .btn-accent { background: #d97706; color: #fff; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-light { background: #e2e8f0; color: #0f172a; }
+
+  .announcement-bar {
+    background: #fef3c7;
+    border-bottom: 1px solid #f59e0b;
+    color: #78350f;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .section { padding: 22px 24px; display: none; }
+  .section.active { display: block; }
+
+  .card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .card h2, .card h3 { margin-top: 0; color: #0f172a; }
+
+  .form-group { margin-bottom: 14px; }
+  label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: #334155;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+  }
+  .row-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .payment-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #1e3a8a;
+  }
+
+  .pool-status-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: #14532d;
+    font-weight: 600;
+  }
+
+  .notice-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    display: none;
+  }
+  .notice-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; display: block; }
+  .notice-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; display: block; }
+
+  .link-row {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 14px;
+  }
+  .inline-link {
+    color: #1d4ed8;
+    text-decoration: underline;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 13px;
+    background: #fff;
+  }
+  th, td {
+    border: 1px solid #e2e8f0;
+    padding: 9px 10px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+
+  .ref-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #eef2ff;
+    color: #1e3a8a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .badge-pending { background: #fef3c7; color: #92400e; }
+  .badge-active { background: #dcfce7; color: #166534; }
+  .badge-winner { background: #dbeafe; color: #1e40af; }
+
+  .footer-note {
+    padding: 14px 24px 20px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+  .footer-note p {
+    font-size: 11px;
+    color: #7f8c8d;
+    line-height: 1.5;
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>Lucky Prize Committee Hub</h1>
+      <p>Committee Registration, Reference / TID Tracking &amp; Draw System</p>
+    </div>
+    <div class="nav-btns">
+      <button type="button" class="btn-light" id="navHomeBtn">Home</button>
+      <button type="button" class="btn-light" id="navMemberBtn">Member Login</button>
+      <button type="button" class="btn-light" id="navResultsBtn">Draw Results</button>
+      <button type="button" class="btn-accent" id="navAdminBtn">Admin Login</button>
+    </div>
+  </div>
+
+  <div class="announcement-bar" id="announcementBanner">
+    Notification: Committee registration khuli hai.
+  </div>
+
+  <!-- HOME / REGISTRATION SECTION -->
+  <div class="section active" id="homeSection">
+    <div class="card">
+      <h2>Committee Join &amp; Deposit Form</h2>
+      <div class="payment-box">
+        <strong>Payment Instructions:</strong> Apna committee amount JazzCash / EasyPaisa / Bank par send karein aur niche exact <strong>Reference / Transaction ID (TID)</strong> darj karein. Aik mobile number se jitni marzi entries add kar sakte hain, lekin <strong>same Reference / TID dobara repeat nahi hogi</strong>. Draw mein har 5 members par 1 winner open hota hai (5 = 1, 10 = 2, 15 = 3, 20 = 4).
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label for="regName">Aapka Naam</label>
+          <input type="text" id="regName" placeholder="Misaal: Ali Raza">
+        </div>
+        <div class="form-group">
+          <label for="regPhone">Aapka Mobile Number</label>
+          <input type="tel" id="regPhone" placeholder="03XXXXXXXXX">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label for="regTier">Committee Amount / Tier</label>
+          <select id="regTier">
+            <option value="20">Rs. 20 Committee</option>
+            <option value="50">Rs. 50 Committee</option>
+            <option value="75">Rs. 75 Committee</option>
+            <option value="100">Rs. 100 Committee</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="regSize">Kitne Members Wali Committee Mein Hissa Lena Hai?</label>
+          <select id="regSize">
+            <option value="5">5 Members Committee (1 Winner)</option>
+            <option value="10">10 Members Committee (2 Winners)</option>
+            <option value="15">15 Members Committee (3 Winners)</option>
+            <option value="20">20 Members Committee (4 Winners)</option>
+          </select>
+        </div>
+      </div>
+
+      <p id="amountHint" style="margin: 0 0 14px; font-size: 13px; font-weight: 600; color: #0f172a;">
+        * Aapko Rs. 20 jama karwanay honge.
+      </p>
+
+      <div class="form-group">
+        <label for="regTid">Transfer Reference Number / Transaction ID (TID):</label>
+        <input type="text" id="regTid" placeholder="Misaal: 58859460841 ya REF-10293">
+      </div>
+
+      <button type="button" class="btn-primary" id="submitRegBtn">
+        Deposit Request &amp; Reference Submit Karein
+      </button>
+
+      <div id="regStatusBox" class="notice-box"></div>
+
+      <div class="link-row">
+        <span>Pehle Se Registered Hain? <span class="inline-link" id="linkMemberCheck">Mobile Number Se Login / Check Karein</span></span>
+        <span>| <span class="inline-link" id="linkAdminCheck">Admin Login</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEMBER LOGIN / VIEW SECTION (MOBILE NUMBER ONLY — NO REPEAT ID SUBMIT HERE) -->
+  <div class="section" id="memberLoginSection">
+    <div class="card">
+      <h2>Member Login (Sirf Mobile Number)</h2>
+      <p style="font-size: 13px; color: #475569; margin-top: 0;">
+        Apna mobile number enter karein — yahan se aap apni entries aur apni committee mein <strong>kitne members ho gaye hain</strong> woh dekh sakte hain. (Yahan dobara ID add/repeat nahi hogi.)
+      </p>
+      <div class="form-group">
+        <label for="memberPhoneInput">Apna Mobile Number Likhein</label>
+        <input type="tel" id="memberPhoneInput" placeholder="03XXXXXXXXX">
+      </div>
+      <button type="button" class="btn-primary" id="loadMemberBtn">Login &amp; Members Dekhein</button>
+      <span class="inline-link" style="margin-left: 14px;" id="backFromMember">← Home par wapas jayein</span>
+    </div>
+
+    <div class="card" id="memberEntriesCard" style="display: none;">
+      <h3>Aapki Entries &amp; Committee Members Count</h3>
+      <div id="memberPoolSummary" class="pool-status-box" style="display: none;"></div>
+      <div id="memberEntriesList"></div>
+      <div id="memberPoolMembersList" style="margin-top: 16px;"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN SECTION -->
+  <div class="section" id="adminLoginSection">
+    <div class="card">
+      <h2>Admin Login</h2>
+      <p style="font-size: 13px; color: #475569; margin-top: 0;">
+        Admin panel open karne ke liye apna Admin Code darj karein.
+      </p>
+      <div class="form-group">
+        <label for="adminCodeInput">Admin Code:</label>
+        <input type="password" id="adminCodeInput" placeholder="Admin code enter karein">
+      </div>
+      <button type="button" class="btn-accent" id="adminLoginBtn">Admin Panel Kholen</button>
+      <div id="adminLoginNotice" class="notice-box"></div>
+      <div class="link-row">
+        <span class="inline-link" id="backFromAdminLogin">← Home par wapas jayein</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL SECTION -->
+  <div class="section" id="adminPanelSection">
+    <div class="card" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
+      <div>
+        <h2 style="margin-bottom: 4px;">Admin Control Panel</h2>
+        <p id="adminSessionInfo" style="margin: 0; font-size: 13px; color: #475569;">Status: Admin Verified</p>
+      </div>
+      <button type="button" class="btn-danger" id="adminLogoutBtn">Logout</button>
+    </div>
+
+    <div class="card">
+      <h3>Committee Pool Filter</h3>
+      <div class="row-2">
+        <div class="form-group">
+          <label for="adminTierSelect">Committee Tier (Rs.)</label>
+          <select id="adminTierSelect">
+            <option value="20">Rs. 20 Committee</option>
+            <option value="50">Rs. 50 Committee</option>
+            <option value="75">Rs. 75 Committee</option>
+            <option value="100">Rs. 100 Committee</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="adminSizeSelect">Committee Size (Members)</label>
+          <select id="adminSizeSelect">
+            <option value="5">5 Members Committee (1 Winner)</option>
+            <option value="10">10 Members Committee (2 Winners)</option>
+            <option value="15">15 Members Committee (3 Winners)</option>
+            <option value="20">20 Members Committee (4 Winners)</option>
+          </select>
+        </div>
+      </div>
+      <p id="poolSummaryText" style="margin: 0; font-weight: 600; color: #1e3a8a;"></p>
+    </div>
+
+    <div class="card">
+      <h3>Pending Deposit Requests</h3>
+      <div id="pendingRequestsContainer">Loading...</div>
+    </div>
+
+    <div class="card">
+      <h3>Approved Active Entries</h3>
+      <div id="activeEntriesContainer">Loading...</div>
+    </div>
+
+    <div class="card">
+      <h3>Sab Entries &amp; Reference Numbers</h3>
+      <div class="form-group" style="max-width: 380px;">
+        <label for="adminSearchInput">Search by Entry / Reference #, Name, Phone, ya TID</label>
+        <input type="text" id="adminSearchInput" placeholder="Search karein...">
+      </div>
+      <div id="allMembersContainer">Loading...</div>
+    </div>
+
+    <div class="card">
+      <h3>Committee Draw Control (Sirf Admin)</h3>
+      <p id="drawRuleInfo" style="font-size: 13px; color: #475569;">
+        Jab selected tier aur size ke active entries target size ke barabar poore ho jayein, tab draw run kiya ja sakta hai.
+      </p>
+      <button type="button" class="btn-primary" id="runDrawBtn">Committee Draw Open Karein</button>
+      <div id="drawActionMessage" style="margin-top: 10px; font-size: 13px; font-weight: 600;"></div>
+    </div>
+
+    <div class="card">
+      <h3>Broadcast Notification / Announcement</h3>
+      <div class="form-group">
+        <label for="announcementInput">Announcement Message</label>
+        <textarea id="announcementInput" rows="2" placeholder="Members ke liye naya message likhein..."></textarea>
+      </div>
+      <button type="button" class="btn-secondary" id="saveAnnBtn">Announcement Update Karein</button>
+      <div id="announcementNotice" class="notice-box"></div>
+    </div>
+  </div>
+
+  <!-- RESULTS SECTION -->
+  <div class="section" id="resultsSection">
+    <div class="card">
+      <h2>Recent Draw Results</h2>
+      <div id="drawHistoryContainer">Loading draw history...</div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <p>Note: Live deployment mein data Firebase Realtime Database aur local cache dono mein sync hota hai; production ke waqt database security rules apne mutabiq set karein.</p>
+  </div>
+</div>
+
+<script>
+const ADMIN_ACCESS_CODE = "7860";
+const LOCAL_STORAGE_KEY = "lpc_hub_local_v2";
+
+function normalizeTid(rawTid) {
+  return String(rawTid || "").trim().toUpperCase().replace(/\s+/g, "");
+}
+
+function normalizePhone(rawPhone) {
+  return String(rawPhone || "").replace(/[^\d]/g, "");
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (!raw) {
+      return {
+        members: {},
+        tidIndex: {},
+        drawHistory: {},
+        announcement: { message: "Committee registration khuli hai.", updatedAt: Date.now() }
+      };
+    }
+    const parsed = JSON.parse(raw);
+    const members = parsed.members || {};
+    const tidIndex = Object.assign({}, parsed.tidIndex || {});
+    Object.values(members).forEach(m => {
+      const normalized = normalizeTid(m.tid);
+      if (normalized && !tidIndex[normalized]) {
+        tidIndex[normalized] = m.id;
+      }
+    });
+    return {
+      members: members,
+      tidIndex: tidIndex,
+      drawHistory: parsed.drawHistory || {},
+      announcement: parsed.announcement || { message: "Committee registration khuli hai.", updatedAt: Date.now() }
+    };
+  } catch (e) {
+    return {
+      members: {},
+      tidIndex: {},
+      drawHistory: {},
+      announcement: { message: "Committee registration khuli hai.", updatedAt: Date.now() }
+    };
+  }
+}
+
+let state = loadState();
+let isAdminVerified = false;
+let cloudBridge = null;
+
+function saveState() {
+  try {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.error("Save error:", e);
+  }
+}
+
+function getWinnersCountForSize(size) {
+  const numericSize = Number(size);
+  if (numericSize === 5) return 1;
+  if (numericSize === 10) return 2;
+  if (numericSize === 15) return 3;
+  if (numericSize === 20) return 4;
+  return Math.max(1, Math.floor(numericSize / 5));
+}
+
+function showNotice(elId, message, type) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.textContent = message;
+  el.className = "notice-box " + (type === "error" ? "notice-error" : "notice-success");
+}
+
+function clearNotice(elId) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.textContent = "";
+  el.className = "notice-box";
+}
+
+function showSection(sectionId) {
+  const sections = document.querySelectorAll(".section");
+  for (let i = 0; i < sections.length; i++) {
+    sections[i].classList.remove("active");
+  }
+
+  if (sectionId === "adminPanelSection" && !isAdminVerified) {
+    const loginSec = document.getElementById("adminLoginSection");
+    if (loginSec) loginSec.classList.add("active");
+    const codeInput = document.getElementById("adminCodeInput");
+    if (codeInput) setTimeout(() => codeInput.focus(), 50);
+    return;
+  }
+
+  const target = document.getElementById(sectionId);
+  if (target) {
+    target.classList.add("active");
+  }
+
+  if (sectionId === "adminLoginSection") {
+    const codeInput = document.getElementById("adminCodeInput");
+    if (codeInput) setTimeout(() => codeInput.focus(), 50);
+  } else if (sectionId === "adminPanelSection" && isAdminVerified) {
+    renderAdminDashboard();
+  } else if (sectionId === "resultsSection") {
+    renderDrawHistory();
+  }
+}
+
+function updateAmountHint() {
+  const tier = document.getElementById("regTier").value;
+  document.getElementById("amountHint").textContent = "* Aapko Rs. " + tier + " jama karwanay honge.";
+}
+
+function generateEntryRef() {
+  const part1 = String(Date.now()).slice(-5);
+  const part2 = Math.floor(1000 + Math.random() * 9000);
+  return "REF-" + part1 + "-" + part2;
+}
+
+function isDuplicateTid(tid) {
+  if (!tid) return false;
+  if (state.tidIndex && state.tidIndex[tid]) return true;
+  return Object.values(state.members).some(m => normalizeTid(m.tid) === tid);
+}
+
+function submitRegistration() {
+  clearNotice("regStatusBox");
+
+  const name = document.getElementById("regName").value.trim();
+  const phone = normalizePhone(document.getElementById("regPhone").value);
+  const tier = Number(document.getElementById("regTier").value);
+  const size = Number(document.getElementById("regSize").value);
+  const tid = normalizeTid(document.getElementById("regTid").value);
+
+  if (!name || name.length < 2) {
+    showNotice("regStatusBox", "Meherbani kar ke apna poora naam likhein.", "error");
+    return;
+  }
+  if (!/^03\d{9}$/.test(phone)) {
+    showNotice("regStatusBox", "Sahih 11-digit mobile number likhein (misaal: 03001234567).", "error");
+    return;
+  }
+  if (tid.length < 3 || tid.length > 80) {
+    showNotice("regStatusBox", "Reference / Transaction ID kam az kam 3 aur zyada se zyada 80 characters ki honi chahiye.", "error");
+    return;
+  }
+
+  if (isDuplicateTid(tid)) {
+    showNotice("regStatusBox", "Yeh Reference / Transaction ID (" + tid + ") pehle se istemal ho chuki hai! Same ID dobara add nahi ho sakti.", "error");
+    return;
+  }
+
+  const entryId = "ENT_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+  const entryRef = generateEntryRef();
+
+  const entryData = {
+    id: entryId,
+    entryRef: entryRef,
+    name: name,
+    phone: phone,
+    tier: tier,
+    size: size,
+    tid: tid,
+    status: "Pending",
+    createdAt: Date.now()
+  };
+
+  state.tidIndex[tid] = entryId;
+  state.members[entryId] = entryData;
+  saveState();
+
+  if (cloudBridge && typeof cloudBridge.saveEntry === "function") {
+    cloudBridge.saveEntry(entryId, tid, entryData);
+  }
+
+  showNotice(
+    "regStatusBox",
+    "Entry submit ho gayi! Reference #: " + entryRef + " | Mobile: " + phone + " | TID/Ref: " + tid,
+    "success"
+  );
+
+  document.getElementById("regName").value = "";
+  document.getElementById("regTid").value = "";
+
+  if (isAdminVerified) {
+    renderAdminDashboard();
+  }
+}
+
+function loadMemberEntries() {
+  const phone = normalizePhone(document.getElementById("memberPhoneInput").value);
+  if (!/^03\d{9}$/.test(phone)) {
+    alert("Sahih 11-digit mobile number likhein.");
+    return;
+  }
+
+  const card = document.getElementById("memberEntriesCard");
+  const summaryBox = document.getElementById("memberPoolSummary");
+  const listDiv = document.getElementById("memberEntriesList");
+  const poolListDiv = document.getElementById("memberPoolMembersList");
+
+  card.style.display = "block";
+  summaryBox.style.display = "none";
+  poolListDiv.innerHTML = "";
+
+  const allEntries = Object.values(state.members);
+  const myEntries = allEntries
+    .filter(m => normalizePhone(m.phone) === phone)
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+  if (myEntries.length === 0) {
+    listDiv.innerHTML = "<p>Is mobile number par koi entry nahi mili.</p>";
+    return;
+  }
+
+  let html = "<p style='font-size:13px;color:#334155;'><strong>Aapki Entries (" + escapeHtml(phone) + "):</strong> " + myEntries.length + "</p>";
+  html += "<div class='table-wrap'><table><thead><tr><th>Reference #</th><th>Name</th><th>Mobile</th><th>Pool</th><th>TID / Ref</th><th>Status</th></tr></thead><tbody>";
+
+  myEntries.forEach(item => {
+    let badgeClass = "badge-pending";
+    if (item.status === "Active") badgeClass = "badge-active";
+    if (item.status === "Winner") badgeClass = "badge-winner";
+
+    html += "<tr>" +
+      "<td><span class='ref-code'>" + escapeHtml(item.entryRef || item.id) + "</span></td>" +
+      "<td>" + escapeHtml(item.name) + "</td>" +
+      "<td>" + escapeHtml(item.phone) + "</td>" +
+      "<td>Rs. " + escapeHtml(item.tier) + " (" + escapeHtml(item.size) + " Members)</td>" +
+      "<td>" + escapeHtml(item.tid) + "</td>" +
+      "<td><span class='badge " + badgeClass + "'>" + escapeHtml(item.status) + "</span></td>" +
+      "</tr>";
+  });
+
+  html += "</tbody></table></div>";
+  listDiv.innerHTML = html;
+
+  const uniquePools = [];
+  const poolKeysSeen = {};
+  myEntries.forEach(item => {
+    const key = Number(item.tier) + "_" + Number(item.size);
+    if (!poolKeysSeen[key]) {
+      poolKeysSeen[key] = true;
+      uniquePools.push({ tier: Number(item.tier), size: Number(item.size) });
+    }
+  });
+
+  const summaryLines = uniquePools.map(p => {
+    const poolEntries = allEntries.filter(m => Number(m.tier) === p.tier && Number(m.size) === p.size);
+    const activeCount = poolEntries.filter(m => m.status === "Active" || m.status === "Winner").length;
+    const winnersOpen = getWinnersCountForSize(p.size);
+    return "Rs. " + p.tier + " (" + p.size + " Members): " + activeCount + " / " + p.size + " Active Members | Winners Open: " + winnersOpen;
+  });
+
+  summaryBox.style.display = "block";
+  summaryBox.innerHTML = "Committee Members Status:<br>" + summaryLines.map(line => "• " + escapeHtml(line)).join("<br>");
+
+  let poolHtml = "<h4>Committee Pool Members List</h4>";
+  uniquePools.forEach(p => {
+    const poolEntries = allEntries
+      .filter(m => Number(m.tier) === p.tier && Number(m.size) === p.size)
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+    const activeCount = poolEntries.filter(m => m.status === "Active" || m.status === "Winner").length;
+    const winnersOpen = getWinnersCountForSize(p.size);
+    poolHtml += "<p style='font-size:13px;margin:10px 0 6px;'><strong>Pool Rs. " + escapeHtml(p.tier) + " (" + escapeHtml(p.size) + " Members) — Active: " + activeCount + " / " + escapeHtml(p.size) + " (Winners: " + winnersOpen + ")</strong></p>";
+    poolHtml += "<div class='table-wrap'><table><thead><tr><th>#</th><th>Reference #</th><th>Name</th><th>Status</th></tr></thead><tbody>";
+    poolEntries.forEach((member, idx) => {
+      let badgeClass = "badge-pending";
+      if (member.status === "Active") badgeClass = "badge-active";
+      if (member.status === "Winner") badgeClass = "badge-winner";
+
+      poolHtml += "<tr>" +
+        "<td>" + (idx + 1) + "</td>" +
+        "<td><span class='ref-code'>" + escapeHtml(member.entryRef || member.id) + "</span></td>" +
+        "<td>" + escapeHtml(member.name) + "</td>" +
+        "<td><span class='badge " + badgeClass + "'>" + escapeHtml(member.status) + "</span></td>" +
+        "</tr>";
+    });
+    poolHtml += "</tbody></table></div>";
+  });
+
+  poolListDiv.innerHTML = poolHtml;
+}
+
+function adminLogin() {
+  clearNotice("adminLoginNotice");
+  const inputEl = document.getElementById("adminCodeInput");
+  const enteredCode = String(inputEl ? inputEl.value : "").trim();
+
+  if (!enteredCode) {
+    showNotice("adminLoginNotice", "Admin code likhein.", "error");
+    return;
+  }
+
+  if (enteredCode !== ADMIN_ACCESS_CODE) {
+    isAdminVerified = false;
+    showNotice("adminLoginNotice", "Ghalat admin code! Dobara try karein.", "error");
+    return;
+  }
+
+  isAdminVerified = true;
+  if (inputEl) inputEl.value = "";
+  showSection("adminPanelSection");
+}
+
+function adminLogout() {
+  isAdminVerified = false;
+  showSection("homeSection");
+}
+
+function renderAdminDashboard() {
+  if (!isAdminVerified) return;
+
+  const selectedTier = Number(document.getElementById("adminTierSelect").value);
+  const selectedSize = Number(document.getElementById("adminSizeSelect").value);
+  const winnersNeeded = getWinnersCountForSize(selectedSize);
+
+  document.getElementById("drawRuleInfo").textContent =
+    "Is " + selectedSize + "-member committee mein draw open honay par " + winnersNeeded + " user ka naam open hoga (equal probability shuffle). Draw sirf Admin chala sakta hai aur sab ko notification jati hai.";
+
+  const allList = Object.values(state.members);
+  const poolEntries = allList.filter(m => Number(m.tier) === selectedTier && Number(m.size) === selectedSize);
+  const pendingEntries = poolEntries.filter(m => m.status === "Pending");
+  const activeEntries = poolEntries.filter(m => m.status === "Active" || m.status === "Winner");
+
+  document.getElementById("poolSummaryText").textContent =
+    "Pool Rs. " + selectedTier + " (" + selectedSize + " Members) — Active/Pool Count: " +
+    activeEntries.length + " / " + selectedSize + " | Winners Open: " + winnersNeeded + " | Pending: " + pendingEntries.length;
+
+  const pendingDiv = document.getElementById("pendingRequestsContainer");
+  if (pendingEntries.length === 0) {
+    pendingDiv.innerHTML = "<p style='color:#64748b;'>Is tier aur size ke liye koi pending request nahi hai.</p>";
+  } else {
+    let pHtml = "<div class='table-wrap'><table><thead><tr><th>Reference #</th><th>Name</th><th>Phone</th><th>TID / Ref</th><th>Action</th></tr></thead><tbody>";
+    pendingEntries.forEach(m => {
+      pHtml += "<tr>" +
+        "<td><span class='ref-code'>" + escapeHtml(m.entryRef || m.id) + "</span></td>" +
+        "<td>" + escapeHtml(m.name) + "</td>" +
+        "<td>" + escapeHtml(m.phone) + "</td>" +
+        "<td>" + escapeHtml(m.tid) + "</td>" +
+        "<td>" +
+          "<button type='button' class='btn-primary' onclick=\"approveEntry('" + escapeJs(m.id) + "')\">Approve</button> " +
+          "<button type='button' class='btn-danger' onclick=\"rejectEntry('" + escapeJs(m.id) + "', '" + escapeJs(m.tid) + "')\">Reject</button>" +
+        "</td>" +
+        "</tr>";
+    });
+    pHtml += "</tbody></table></div>";
+    pendingDiv.innerHTML = pHtml;
+  }
+
+  const activeDiv = document.getElementById("activeEntriesContainer");
+  if (activeEntries.length === 0) {
+    activeDiv.innerHTML = "<p style='color:#64748b;'>Abhi is pool mein koi approved active entry nahi hai.</p>";
+  } else {
+    let aHtml = "<div class='table-wrap'><table><thead><tr><th>Reference #</th><th>Name</th><th>Phone</th><th>TID / Ref</th><th>Status</th></tr></thead><tbody>";
+    activeEntries.forEach(m => {
+      const badgeClass = m.status === "Winner" ? "badge-winner" : "badge-active";
+      aHtml += "<tr>" +
+        "<td><span class='ref-code'>" + escapeHtml(m.entryRef || m.id) + "</span></td>" +
+        "<td>" + escapeHtml(m.name) + "</td>" +
+        "<td>" + escapeHtml(m.phone) + "</td>" +
+        "<td>" + escapeHtml(m.tid) + "</td>" +
+        "<td><span class='badge " + badgeClass + "'>" + escapeHtml(m.status) + "</span></td>" +
+        "</tr>";
+    });
+    aHtml += "</tbody></table></div>";
+    activeDiv.innerHTML = aHtml;
+  }
+
+  renderAllMembersTable();
+}
+
+function renderAllMembersTable() {
+  if (!isAdminVerified) return;
+  const container = document.getElementById("allMembersContainer");
+  const query = String(document.getElementById("adminSearchInput").value || "").trim().toLowerCase();
+
+  let list = Object.values(state.members).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+  if (query) {
+    list = list.filter(m =>
+      String(m.entryRef || "").toLowerCase().includes(query) ||
+      String(m.id || "").toLowerCase().includes(query) ||
+      String(m.name || "").toLowerCase().includes(query) ||
+      String(m.phone || "").toLowerCase().includes(query) ||
+      String(m.tid || "").toLowerCase().includes(query) ||
+      String(m.status || "").toLowerCase().includes(query)
+    );
+  }
+
+  if (list.length === 0) {
+    container.innerHTML = "<p style='color:#64748b;'>Koi matching entry nahi mili.</p>";
+    return;
+  }
+
+  let html = "<div class='table-wrap'><table><thead><tr><th>Reference #</th><th>Name</th><th>Phone</th><th>Pool</th><th>TID / Ref</th><th>Status</th></tr></thead><tbody>";
+
+  list.forEach(m => {
+    let badgeClass = "badge-pending";
+    if (m.status === "Active") badgeClass = "badge-active";
+    if (m.status === "Winner") badgeClass = "badge-winner";
+
+    html += "<tr>" +
+      "<td><span class='ref-code'>" + escapeHtml(m.entryRef || m.id) + "</span></td>" +
+      "<td>" + escapeHtml(m.name) + "</td>" +
+      "<td>" + escapeHtml(m.phone) + "</td>" +
+      "<td>Rs. " + escapeHtml(m.tier) + " (" + escapeHtml(m.size) + ")</td>" +
+      "<td>" + escapeHtml(m.tid) + "</td>" +
+      "<td><span class='badge " + badgeClass + "'>" + escapeHtml(m.status) + "</span></td>" +
+      "</tr>";
+  });
+
+  html += "</tbody></table></div>";
+  container.innerHTML = html;
+}
+
+function approveEntry(entryId) {
+  if (!isAdminVerified || !state.members[entryId]) return;
+  const approvedAt = Date.now();
+  state.members[entryId].status = "Active";
+  state.members[entryId].approvedAt = approvedAt;
+  saveState();
+
+  if (cloudBridge && typeof cloudBridge.updateMemberStatus === "function") {
+    cloudBridge.updateMemberStatus(entryId, { status: "Active", approvedAt: approvedAt });
+  }
+
+  renderAdminDashboard();
+}
+
+function rejectEntry(entryId, tid) {
+  if (!isAdminVerified || !state.members[entryId]) return;
+  if (!confirm("Kya aap is pending request ko reject aur delete karna chahte hain?")) return;
+
+  const entry = state.members[entryId];
+  const resolvedTid = normalizeTid(tid || entry.tid);
+  delete state.members[entryId];
+  if (resolvedTid && state.tidIndex[resolvedTid]) {
+    delete state.tidIndex[resolvedTid];
+  }
+  saveState();
+
+  if (cloudBridge && typeof cloudBridge.deleteEntry === "function") {
+    cloudBridge.deleteEntry(entryId, resolvedTid);
+  }
+
+  renderAdminDashboard();
+}
+
+function fisherYatesShuffle(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+function runCommitteeDraw() {
+  if (!isAdminVerified) {
+    alert("Committee draw sirf Admin chala sakta hai. Pehle admin login karein.");
+    return;
+  }
+
+  const selectedTier = Number(document.getElementById("adminTierSelect").value);
+  const selectedSize = Number(document.getElementById("adminSizeSelect").value);
+  const winnersCount = getWinnersCountForSize(selectedSize);
+  const msgEl = document.getElementById("drawActionMessage");
+
+  const poolMembers = Object.values(state.members).filter(m =>
+    Number(m.tier) === selectedTier &&
+    Number(m.size) === selectedSize &&
+    m.status === "Active"
+  );
+
+  if (poolMembers.length < selectedSize) {
+    msgEl.style.color = "#dc2626";
+    msgEl.textContent = "Draw ke liye kam az kam " + selectedSize + " Active entries zaroori hain (abhi " + poolMembers.length + " hain).";
+    return;
+  }
+
+  const shuffled = fisherYatesShuffle(poolMembers.slice(0, selectedSize));
+  const selectedWinners = shuffled.slice(0, winnersCount);
+  const drawId = "DRAW_" + Date.now();
+  const drawnAt = Date.now();
+
+  const winnerNamesList = [];
+  selectedWinners.forEach(w => {
+    state.members[w.id].status = "Winner";
+    winnerNamesList.push(w.name + " (" + (w.entryRef || w.id) + ")");
+  });
+
+  const drawRecord = {
+    id: drawId,
+    tier: selectedTier,
+    size: selectedSize,
+    winnersCount: selectedWinners.length,
+    winners: selectedWinners.map(w => ({
+      id: w.id,
+      entryRef: w.entryRef || w.id,
+      name: w.name,
+      phone: w.phone,
+      tid: w.tid
+    })),
+    drawnAt: drawnAt
+  };
+
+  state.drawHistory[drawId] = drawRecord;
+
+  const notifText = "Committee Draw Open! Rs. " + selectedTier + " (" + selectedSize + " Members) — Open Names (" + selectedWinners.length + "): " + winnerNamesList.join(", ");
+  state.announcement = { message: notifText, updatedAt: drawnAt };
+
+  saveState();
+
+  if (cloudBridge && typeof cloudBridge.saveDraw === "function") {
+    cloudBridge.saveDraw(drawRecord, selectedWinners.map(w => w.id), state.announcement);
+  }
+
+  renderAnnouncementBanner();
+  renderDrawHistory();
+  renderAdminDashboard();
+
+  msgEl.style.color = "#16a34a";
+  msgEl.textContent = "Committee draw open ho gayi! (" + selectedWinners.length + " names open): " + winnerNamesList.join(", ");
+  showSection("resultsSection");
+}
+
+function saveAnnouncement() {
+  clearNotice("announcementNotice");
+  if (!isAdminVerified) {
+    showNotice("announcementNotice", "Pehle admin login karein.", "error");
+    return;
+  }
+  const text = document.getElementById("announcementInput").value.trim();
+  if (!text) {
+    showNotice("announcementNotice", "Announcement message khali nahi ho sakta.", "error");
+    return;
+  }
+
+  state.announcement = { message: text, updatedAt: Date.now() };
+  saveState();
+
+  if (cloudBridge && typeof cloudBridge.saveAnnouncement === "function") {
+    cloudBridge.saveAnnouncement(state.announcement);
+  }
+
+  renderAnnouncementBanner();
+  showNotice("announcementNotice", "Announcement update ho gayi hai.", "success");
+}
+
+function renderAnnouncementBanner() {
+  const banner = document.getElementById("announcementBanner");
+  if (state.announcement && state.announcement.message) {
+    banner.textContent = "Notification: " + state.announcement.message;
+  } else {
+    banner.textContent = "Notification: Committee registration khuli hai.";
+  }
+}
+
+function renderDrawHistory() {
+  const list = Object.values(state.drawHistory || {}).sort((a, b) => (b.drawnAt || 0) - (a.drawnAt || 0));
+  const container = document.getElementById("drawHistoryContainer");
+
+  if (list.length === 0) {
+    container.innerHTML = "<p style='color:#64748b;'>Abhi tak koi draw record nahi hua.</p>";
+    return;
+  }
+
+  let html = "<div class='table-wrap'><table><thead><tr><th>Date</th><th>Committee</th><th>Open Count</th><th>Open Winners (Name &amp; Ref #)</th></tr></thead><tbody>";
+  list.forEach(d => {
+    const dt = d.drawnAt ? new Date(d.drawnAt).toLocaleString() : "-";
+    const winnersFormatted = Array.isArray(d.winners) && d.winners.length > 0
+      ? d.winners.map(w => "<strong>" + escapeHtml(w.name) + "</strong> <span class='ref-code'>" + escapeHtml(w.entryRef || w.id) + "</span>").join(" , ")
+      : "<strong>" + escapeHtml(d.winnerName || "-") + "</strong>";
+
+    const countLabel = d.winnersCount || (Array.isArray(d.winners) ? d.winners.length : 1);
+
+    html += "<tr>" +
+      "<td>" + escapeHtml(dt) + "</td>" +
+      "<td>Rs. " + escapeHtml(d.tier) + " (" + escapeHtml(d.size) + " Members)</td>" +
+      "<td>" + escapeHtml(countLabel) + " User(s)</td>" +
+      "<td>" + winnersFormatted + "</td>" +
+      "</tr>";
+  });
+  html += "</tbody></table></div>";
+  container.innerHTML = html;
+}
+
+function escapeHtml(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function escapeJs(str) {
+  return String(str == null ? "" : str)
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'")
+    .replace(/"/g, '\\"');
+}
+
+window.registerFirebaseBridge = function(bridge) {
+  cloudBridge = bridge;
+};
+
+window.applyCloudStatePatch = function(patch) {
+  if (!patch || typeof patch !== "object") return;
+
+  if ("members" in patch) {
+    state.members = patch.members || {};
+  }
+  if ("tidIndex" in patch) {
+    const mergedTid = Object.assign({}, patch.tidIndex || {});
+    Object.values(state.members).forEach(m => {
+      const n = normalizeTid(m.tid);
+      if (n && !mergedTid[n]) mergedTid[n] = m.id;
+    });
+    state.tidIndex = mergedTid;
+  }
+  if ("drawHistory" in patch) {
+    state.drawHistory = patch.drawHistory || {};
+  }
+  if ("announcement" in patch) {
+    state.announcement = patch.announcement || { message: "Committee registration khuli hai.", updatedAt: Date.now() };
+  }
+
+  saveState();
+  renderAnnouncementBanner();
+  renderDrawHistory();
+  if (isAdminVerified) {
+    renderAdminDashboard();
+  }
+};
+
+document.getElementById("navHomeBtn").addEventListener("click", () => showSection("homeSection"));
+document.getElementById("navMemberBtn").addEventListener("click", () => showSection("memberLoginSection"));
+document.getElementById("navResultsBtn").addEventListener("click", () => showSection("resultsSection"));
+document.getElementById("navAdminBtn").addEventListener("click", () => showSection("adminLoginSection"));
+
+document.getElementById("linkMemberCheck").addEventListener("click", () => showSection("memberLoginSection"));
+document.getElementById("linkAdminCheck").addEventListener("click", () => showSection("adminLoginSection"));
+document.getElementById("backFromMember").addEventListener("click", () => showSection("homeSection"));
+document.getElementById("backFromAdminLogin").addEventListener("click", () => showSection("homeSection"));
+
+document.getElementById("regTier").addEventListener("change", updateAmountHint);
+document.getElementById("submitRegBtn").addEventListener("click", submitRegistration);
+document.getElementById("loadMemberBtn").addEventListener("click", loadMemberEntries);
+
+document.getElementById("adminLoginBtn").addEventListener("click", adminLogin);
+document.getElementById("adminCodeInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    adminLogin();
+  }
+});
+
+document.getElementById("adminLogoutBtn").addEventListener("click", adminLogout);
+document.getElementById("adminTierSelect").addEventListener("change", renderAdminDashboard);
+document.getElementById("adminSizeSelect").addEventListener("change", renderAdminDashboard);
+document.getElementById("adminSearchInput").addEventListener("input", renderAllMembersTable);
+document.getElementById("runDrawBtn").addEventListener("click", runCommitteeDraw);
+document.getElementById("saveAnnBtn").addEventListener("click", saveAnnouncement);
+
+updateAmountHint();
+renderAnnouncementBanner();
+renderDrawHistory();
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+  import {
+    getDatabase,
+    ref,
+    set,
+    update,
+    remove,
+    onValue
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDhBCX9QbKeCZMVT7VRvq0mw4psWDujzoI",
+    authDomain: "dec-new-cometee.firebaseapp.com",
+    databaseURL: "https://dec-new-cometee-default-rtdb.firebaseio.com",
+    projectId: "dec-new-cometee",
+    storageBucket: "dec-new-cometee.firebasestorage.app",
+    messagingSenderId: "820260678617",
+    appId: "1:820260678617:web:e51c9fc54d1c58fb1407c8",
+    measurementId: "G-TRQ5XXEWEP"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  try {
+    getAnalytics(app);
+  } catch (e) {
+    // Analytics may not run on file:// or unsupported environments
+  }
+
+  const db = getDatabase(app);
+  const rootPath = "lpc_hub/dec_new_cometee";
+
+  window.registerFirebaseBridge({
+    saveEntry(entryId, tid, entryData) {
+      set(ref(db, rootPath + "/members/" + entryId), entryData).catch(err => console.error("Firebase saveEntry:", err));
+      if (tid) {
+        set(ref(db, rootPath + "/tidIndex/" + tid), entryId).catch(err => console.error("Firebase saveTid:", err));
+      }
+    },
+    updateMemberStatus(entryId, statusPatch) {
+      update(ref(db, rootPath + "/members/" + entryId), statusPatch).catch(err => console.error("Firebase updateStatus:", err));
+    },
+    deleteEntry(entryId, tid) {
+      remove(ref(db, rootPath + "/members/" + entryId)).catch(err => console.error("Firebase deleteEntry:", err));
+      if (tid) {
+        remove(ref(db, rootPath + "/tidIndex/" + tid)).catch(err => console.error("Firebase deleteTid:", err));
+      }
+    },
+    saveDraw(drawRecord, winnerIds, announcementObj) {
+      set(ref(db, rootPath + "/drawHistory/" + drawRecord.id), drawRecord).catch(err => console.error("Firebase saveDraw:", err));
+      winnerIds.forEach(wId => {
+        update(ref(db, rootPath + "/members/" + wId), { status: "Winner" }).catch(err => console.error("Firebase winnerUpdate:", err));
+      });
+      set(ref(db, rootPath + "/announcement"), announcementObj).catch(err => console.error("Firebase drawAnnouncement:", err));
+    },
+    saveAnnouncement(announcementObj) {
+      set(ref(db, rootPath + "/announcement"), announcementObj).catch(err => console.error("Firebase saveAnnouncement:", err));
+    }
+  });
+
+  onValue(ref(db, rootPath + "/members"), (snap) => {
+    window.applyCloudStatePatch({ members: snap.exists() ? snap.val() : {} });
+  }, (err) => console.error("Firebase members sync:", err));
+
+  onValue(ref(db, rootPath + "/tidIndex"), (snap) => {
+    window.applyCloudStatePatch({ tidIndex: snap.exists() ? snap.val() : {} });
+  }, (err) => console.error("Firebase tidIndex sync:", err));
+
+  onValue(ref(db, rootPath + "/drawHistory"), (snap) => {
+    window.applyCloudStatePatch({ drawHistory: snap.exists() ? snap.val() : {} });
+  }, (err) => console.error("Firebase drawHistory sync:", err));
+
+  onValue(ref(db, rootPath + "/announcement"), (snap) => {
+    if (snap.exists()) {
+      window.applyCloudStatePatch({ announcement: snap.val() });
+    }
+  }, (err) => console.error("Firebase announcement sync:", err));
+</script>
+
+</body>
+</html>
